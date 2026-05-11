@@ -135,7 +135,4 @@ python -m ruff check .
 python -m mypy src
 ```
 
-## Resume Line
-
-Built an AI Hiring Intelligence Agent using Python, FastAPI, RAG, vector search, LangGraph-style orchestration, MCP tools, guardrails, hallucination detection, self-consistency scoring, SQLAlchemy, Docker, pytest, and GitHub Actions CI to match job descriptions against candidate profiles and generate grounded, auditable cover letters.
 
