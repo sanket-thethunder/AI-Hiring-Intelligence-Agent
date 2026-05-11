@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: hiring_agent
+      POSTGRES_USER: hiring_agent
+      POSTGRES_PASSWORD: hiring_agent
+    ports:
+      - "5433:5432"
+    volumes:
+      - hiring_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hiring_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://hiring_agent:hiring_agent@postgres:5432/hiring_agent
+      LLM_PROVIDER: offline
+      EMBEDDING_PROVIDER: local
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./artifacts:/app/artifacts
+
+  mcp:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://hiring_agent:hiring_agent@postgres:5432/hiring_agent
+      LLM_PROVIDER: offline
+      EMBEDDING_PROVIDER: local
+    command: ["python", "-m", "hiring_agent.mcp_server.server"]
+    volumes:
+      - ./artifacts:/app/artifacts
+
+  dashboard:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://hiring_agent:hiring_agent@postgres:5432/hiring_agent
+      LLM_PROVIDER: offline
+      EMBEDDING_PROVIDER: local
+    command: ["streamlit", "run", "src/hiring_agent/dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8510"]
+    ports:
+      - "8510:8510"
+    volumes:
+      - ./artifacts:/app/artifacts
+
+volumes:
+  hiring_postgres_data:
+
